@@ -9,7 +9,7 @@ PRE_ROLLBACK_DESC="pre-rollback"
 POST_ROLLBACK_DESC="post-rollback"
 
 print_help() {
-  echo "Usage: ${basename $0} [options] config snapshot_id"
+  echo "Usage: $(basename $0) [options] config snapshot_id"
   echo ""
   echo "Options:"
   echo "  -h            Show this help text"
