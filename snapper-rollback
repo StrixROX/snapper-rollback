@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+
+set -eou pipefail
+
+CONFIG=""
+SNAPSHOT_ID=""
+
+PRE_ROLLBACK_DESC="pre-rollback"
+POST_ROLLBACK_DESC="post-rollback"
+
+print_help() {
+  echo "Usage: $0 [options] config snapshot_id"
+  echo ""
+  echo "Options:"
+  echo "  -h    Show this help text"
+
+  return 0
+}
+
+rollback() {
+  local config="$1"
+  local snapshot_id="$2"
+
+  # create backup of current state
+  local pre_id="$(sudo snapper -c $config create -t pre -c timeline -d $PRE_ROLLBACK_DESC -u "important=yes" --read-only -p)"
+
+  echo "Snapshot created: $pre_id ($PRE_ROLLBACK_DESC)"
+
+  # revert current state to `snapshot_id`
+  sudo snapper -c $config undochange $snapshot_id..0
+
+  echo "Subvolume changes reverted"
+
+  # create a post snapshot
+  local post_id="$(sudo snapper -c $config create -t post --pre-number=$pre_id -c timeline -d $POST_ROLLBACK_DESC --read-write -p)"
+
+  echo "Snapshot created: $post_id ($POST_ROLLBACK_DESC)"
+  echo ""
+  echo "Done. '$config' config reverted to snapshot ID $snapshot_id."
+
+  return 0
+}
+
+while getopts "h" opt; do
+  case $opt in
+    h)
+      print_help
+      exit 0
+      ;;
+    *)
+      print_help
+      exit 1
+      ;;
+  esac
+done
+
+shift $((OPTIND - 1))
+
+if [ $# -lt 2 ]; then
+  print_help
+  exit 1
+fi
+
+if [ "$1" == "" ] || ! sudo snapper --no-headers --csvout list-configs --columns subvolume,config,subvolume | grep ",$1," >/dev/null 2>&1; then
+  echo "Snapper config does not exist: $1"
+  exit 1
+else
+  CONFIG="$1"
+fi
+
+if [ "$2" == "" ] || ! sudo snapper -c root --no-headers --csvout ls --columns config,number,config | grep ",$2," >/dev/null 2>&1; then
+  echo "Snapshot ID for config '$CONFIG' does not exist: $2"
+  exit 1
+else
+  SNAPSHOT_ID="$2"
+fi
+
+if [ "$CONFIG" == "" ] || [ "$SNAPSHOT_ID" == "" ]; then
+  print_help
+  exit 1
+elif [ "$SNAPSHOT_ID" -eq 0 ]; then
+  echo "Cannot rollback to Snapshot ID 0 (current)"
+  exit 1
+fi
+
+rollback $CONFIG $SNAPSHOT_ID
+
