@@ -12,7 +12,10 @@ print_help() {
   echo "Usage: $0 [options] config snapshot_id"
   echo ""
   echo "Options:"
-  echo "  -h    Show this help text"
+  echo "  -h            Show this help text"
+  echo ""
+  echo "config          Name of the snapper config"
+  echo "snapshot_id     ID of the snapshot that you want to rollback to"
 
   return 0
 }
