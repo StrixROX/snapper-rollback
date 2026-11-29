@@ -24,6 +24,18 @@ rollback() {
   local config="$1"
   local snapshot_id="$2"
 
+  echo "Config '$config' will be rolledback to snapshot ID $snapshot_id."
+  read -p "Do you want to proceed? (y/N) " yn
+
+  case $yn in
+    [yY]*)
+      ;;
+    *)
+      echo "Aborting."
+      exit 0
+      ;;
+  esac
+
   # create backup of current state
   local pre_id="$(sudo snapper -c $config create -t pre -c timeline -d $PRE_ROLLBACK_DESC -u "important=yes" --read-only -p)"
 
@@ -40,6 +52,7 @@ rollback() {
   echo "Snapshot created: $post_id ($POST_ROLLBACK_DESC)"
   echo ""
   echo "Done. '$config' config reverted to snapshot ID $snapshot_id."
+  echo ""
 
   return 0
 }
