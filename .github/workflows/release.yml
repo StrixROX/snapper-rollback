@@ -38,7 +38,8 @@ jobs:
       - name: Generate srcpkg template
         run: |
           version="${GITHUB_REF_NAME#v}"
-          checksum="${{ steps.checksum.outputs.value  }}"
+          src_url="https://github.com/StrixROX//archive/refs/tags/${GITHUB_REF_NAME}.tar.gz"
+          checksum="$(curl -fsSL "$src_url" | sha256sum | cut -d' ' -f1)"
 
           sed -e "s/@VERSION@/$version/" -e "s/@CHECKSUM@/$checksum/" \
             void-srcpkg/snapper-rollback/template.in > dist/srcpkg_template
