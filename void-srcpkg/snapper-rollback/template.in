@@ -1,0 +1,14 @@
+# Template file for 'snapper-rollback'
+pkgname=snapper-rollback
+version=@VERSION@
+revision=1
+build_style=gnu-makefile
+short_desc="Shell script to enable rollbacks for snapper snapshots."
+maintainer="StrixROX"
+license="GPL-3.0-or-later"
+homepage="https://github.com/StrixROX/snapper-rollback"
+changelog="https://github.com/StrixROX/snapper-rollback/releases"
+hostmakedepends="make"
+depends=""
+distfiles="https://github.com/StrixROX/snapper-rollback/archive/refs/tags/v${version}.tar.gz"
+checksum="@CHECKSUM@"
