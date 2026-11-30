@@ -3,6 +3,8 @@ BINDIR    ?= $(PREFIX)/bin
 
 DESTDIR   ?=
 
+-include config.mk
+
 OUT := dist$(BINDIR)/snapper-rollback
 
 .PHONY: default install uninstall
