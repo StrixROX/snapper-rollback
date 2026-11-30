@@ -17,6 +17,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Build
+        run: |
+          mkdir -p dist
+          cp -r {LICENSE,Makefile,README.md,snapper-rollback,void-srcpkg} dist/
+
       - name: Create archive
         id: archive
         run: |
