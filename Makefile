@@ -1,12 +1,25 @@
-DEST   ?= /usr/local/bin
+PREFIX    ?= /usr/local
+BINDIR    ?= $(PREFIX)/bin
 
-default:
-	$(error Specify a target: install, uninstall)
+DESTDIR   ?=
 
-install: snapper-rollback
-	cp snapper-rollback $(DEST)/
-	chmod +x $(DEST)/snapper-rollback
+OUT := dist$(BINDIR)/snapper-rollback
+
+.PHONY: default install uninstall
+
+all: $(OUT)
+
+$(OUT): snapper-rollback
+	@mkdir -p $(dir $@)
+	cp snapper-rollback $@
+	chmod 755 $@
+
+clean:
+	rm -rf dist
+
+install: all
+	cp -r dist/. "$(DESTDIR)/";
 
 uninstall:
-	rm $(DEST)/snapper-rollback
+	rm "$(DESTDIR)$(BINDIR)/snapper-rollback"
 
