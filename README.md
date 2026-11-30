@@ -9,8 +9,17 @@ Despite this, `snapper undochange` seems to work great for rolling back active s
 
 # Install
 
+### Manual
+
 1. Copy `snapper-rollback` to `/usr/local/bin`.
 2. Ensure execute permissions: `chmod +x /usr/local/bin/snapper-rollback`.
+
+### GNU Make
+
+```bash
+make install
+make uninstall
+```
 
 # Usage
 
