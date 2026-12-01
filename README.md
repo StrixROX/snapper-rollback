@@ -24,7 +24,7 @@ make uninstall
 # Usage
 
 ```
-Usage: ./snapper-rollback [options] config snapshot_id
+Usage: snapper-rollback [options] config snapshot_id
 
 Options:
   -h            Show this help text
