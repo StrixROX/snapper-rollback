@@ -36,8 +36,9 @@ rollback() {
       ;;
   esac
 
+  local kernel_version="$(uname -r)"
   # create backup of current state
-  local pre_id="$(sudo snapper -c $config create -t pre -c timeline -d $PRE_ROLLBACK_DESC -u "important=yes" --read-only -p)"
+  local pre_id="$(sudo snapper -c $config create -t pre -c timeline -d $PRE_ROLLBACK_DESC -u "important=yes,kernel=$kernel_version" --read-only -p)"
 
   echo "Snapshot created: $pre_id ($PRE_ROLLBACK_DESC)"
 
@@ -47,7 +48,7 @@ rollback() {
   echo "Subvolume changes reverted: $diff"
 
   # create a post snapshot
-  local post_id="$(sudo snapper -c $config create -t post --pre-number=$pre_id -c timeline -d $POST_ROLLBACK_DESC --read-only -p)"
+  local post_id="$(sudo snapper -c $config create -t post --pre-number=$pre_id -c timeline -d $POST_ROLLBACK_DESC -u "kernel=$kernel_version" --read-only -p)"
 
   echo "Snapshot created: $post_id ($POST_ROLLBACK_DESC)"
   echo ""
